@@ -15,7 +15,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # In iOS, build-name is used as CFBundleShortVersionString while build-number used as CFBundleVersion.
 # Read more about iOS versioning at
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
-version: 1.5.7+24
+version: 1.5.8+25
 
 environment:
   sdk: ">=2.12.0 <4.0.0"
@@ -29,10 +29,10 @@ dependencies:
   sqflite: ^2.4.2+1
   local_auth: ^3.0.1
   provider: ^6.1.5+1
-  file_picker: ^12.0.0-beta.1
+  file_picker: ^12.0.0-beta.5
   flutter_litert_lm: ^0.3.0
   path_provider: ^2.1.0
-  wakelock_plus: ^1.2.0
+  wakelock_plus: ^1.6.1
   url_launcher: ^6.2.0
   record: ^6.2.0
   image_picker: ^1.1.0
