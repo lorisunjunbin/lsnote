@@ -212,7 +212,8 @@ class McpService {
       'method': 'tools/call',
       'params': {'name': name, 'arguments': args},
     });
-    final result = await _postWithFallback(server, body);
+    final result = await _postWithFallback(server, body,
+        timeout: const Duration(seconds: 300));
     final content = result['result']?['content'] as List<dynamic>? ?? [];
     return content
         .whereType<Map<String, dynamic>>()
@@ -222,18 +223,21 @@ class McpService {
   }
 
   Future<Map<String, dynamic>> _postWithFallback(
-      McpServer server, String body) async {
+      McpServer server, String body,
+      {Duration timeout = const Duration(seconds: 10)}) async {
     try {
-      return await _post(server.url, server.token, body);
+      return await _post(server.url, server.token, body, timeout: timeout);
     } catch (e) {
       if (server.fallbackUrl.isNotEmpty) {
-        return await _post(server.fallbackUrl, server.token, body);
+        return await _post(server.fallbackUrl, server.token, body,
+            timeout: timeout);
       }
       rethrow;
     }
   }
 
-  Future<Map<String, dynamic>> _post(String url, String token, String body) async {
+  Future<Map<String, dynamic>> _post(String url, String token, String body,
+      {Duration timeout = const Duration(seconds: 10)}) async {
     final client = HttpClient();
     try {
       final request = await client.postUrl(Uri.parse(url));
@@ -249,7 +253,7 @@ class McpService {
         throw HttpException('HTTP ${response.statusCode}', uri: Uri.parse(url));
       }
       final responseBody = await response.transform(utf8.decoder).join()
-          .timeout(const Duration(seconds: 10));
+          .timeout(timeout);
       return jsonDecode(responseBody) as Map<String, dynamic>;
     } finally {
       client.close();

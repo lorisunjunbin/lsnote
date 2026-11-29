@@ -1400,11 +1400,11 @@ class _AiChatState extends State<AiChat> {
                                 final result = await FilePicker.pickFiles(
                                   type: FileType.any,
                                 );
-                                if (result != null &&
-                                    result.files.single.path != null) {
+                                if (result.isNotEmpty &&
+                                    result.single.path != null) {
                                   setDialogState(() => isInitializing = true);
                                   await AiService.instance.initialize(
-                                    modelPath: result.files.single.path!,
+                                    modelPath: result.single.path!,
                                     backend: selectedBackend,
                                   );
                                   final newBytes =

@@ -239,13 +239,14 @@ try {
 
 ### Gotchas
 
-- **Dart SDK**: Project uses `>=2.12.0 <4.0.0` — switch cases need `break` statements (no Dart 3 exhaustive patterns)
+- **Dart SDK**: pubspec 约束仍写 `>=2.12.0 <4.0.0`，但工具链已是 Flutter 3.50.1 / Dart 3.14，且 record 7.x、sqflite 2.4.6、wakelock_plus 1.8.x 等依赖实际要求 Dart >= 3.12。switch 仍建议带 `break`（代码兼容风格约定）
+- **Android 构建工具链（Flutter 3.50.1 硬性要求）**: Gradle >= 9.3.1（当前 wrapper 9.9.3）、AGP >= 9.1.1、Kotlin >= 2.4.10（`android/build.gradle` 的 `ext.kotlin_version` 与 `settings.gradle` 的 plugin 版本两处都要同步）。AGP 9 拒绝已废弃的 `android.enableR8` 标志（已从 gradle.properties 删除）。本机 JDK 25 与旧 Gradle 不兼容，用 `flutter config --jdk-dir=<JDK17 路径>` 指向 SapMachine 17
 - **Android minSdk**: Must be ≥24 for `flutter_litert_lm`
 - **flutter analyze**: This project has many pre-existing `info` lint warnings (file_names, prefer_const, etc.) — only `error` level matters
 - **image_picker**: iOS needs `NSCameraUsageDescription` + `NSPhotoLibraryUsageDescription` in Info.plist; Android needs `<uses-permission android:name="android.permission.CAMERA" />` in manifest
 - **flutter_litert_lm multimodal API**: `conversation.sendMultimodalMessage(List<LiteLmContent>)` — non-streaming; `sendMessageStream(String)` — streaming but text-only
 - **flutter_litert_lm fork**: `plugins/flutter_litert_lm/` 是必要 fork — 升级 litertlm-android 到 0.11.0 并添加 `maxNumImages` 参数，修复 vision SIGSEGV。待上游 pub 包更新后可移除
-- **record package**: `record_linux` 与 `record_platform_interface` 版本不兼容会导致 Android build 失败。通过 `dependency_overrides` 中 `record_linux: ^1.3.0` 解决
+- **record package**: 升级到 record 7.x 后，原 `dependency_overrides` 中的 `record_linux: ^1.3.0` 已移除（record 7.x 依赖树自洽，旧 override 会与 `record_platform_interface ^2.2.0` 冲突）。record 7.x 要求 Dart SDK >= 3.12
 - **NoteAccessSqlite API**: 添加笔记用 `db.addNote(note)`；删除用 `db.deleteNoteItem(item)`；更新内容用 `db.updateNoteItemContent(id, text)`
 - **bin/ 目录已 gitignore**：APK release 文件上传到 GitHub Release，不 commit 到 git（GitHub 100MB 文件限制）
 - **getConfig 必须先 ensureConfig**：`db.getConfig(key)` 内部用 `.first`，key 不存在时抛 StateError。任何新增 config key 必须先调 `db.ensureConfig(key, defaultValue)` 再 `getConfig`

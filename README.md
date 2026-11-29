@@ -4,7 +4,7 @@ Simplest native note app built by Flutter, tested for Android and self used on N
 S22Ultra and S24U and S26U
 
 - sqlite for data storage.
-- import/export data manually(backup before remove the app), standard json format
+- import/export data manually(backup before remove the app), standard json format; import directly from a `.json` file or by pasting text
 - fingerprint authentication for app lock, if device support it
 
 ## On-Device AI

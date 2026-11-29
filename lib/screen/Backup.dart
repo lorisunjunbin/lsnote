@@ -115,10 +115,11 @@ class _BackupState extends State<Backup> {
                       const SizedBox(width: 8),
                       Expanded(
                         child: _buildActionButton(
-                          icon: Icons.file_download,
-                          label: sl?.getText('backupExportToFileTooltip') ?? 'Save File',
-                          onPressed: _exportJsonToFile,
+                          icon: Icons.save_alt,
+                          label: sl?.getText('importFromJSON') ?? 'Import',
+                          onPressed: _restoreDisabled ? null : _importJson,
                           colorScheme: colorScheme,
+                          disabled: _restoreDisabled,
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -135,11 +136,19 @@ class _BackupState extends State<Backup> {
                       const SizedBox(width: 8),
                       Expanded(
                         child: _buildActionButton(
-                          icon: Icons.save_alt,
-                          label: sl?.getText('importFromJSON') ?? 'Import',
-                          onPressed: _restoreDisabled ? null : _importJson,
+                          icon: Icons.file_download,
+                          label: sl?.getText('backupExportToFileTooltip') ?? 'Save File',
+                          onPressed: _exportJsonToFile,
                           colorScheme: colorScheme,
-                          disabled: _restoreDisabled,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: _buildActionButton(
+                          icon: Icons.file_open,
+                          label: sl?.getText('backupImportFromFile') ?? 'From File',
+                          onPressed: _importFromFile,
+                          colorScheme: colorScheme,
                         ),
                       ),
                     ],
@@ -307,7 +316,7 @@ class _BackupState extends State<Backup> {
         .first;
     final suggestedFileName = 'lsnote_backup_$timestamp.json';
 
-    final path = await FilePicker.saveFile(
+    final uri = await FilePicker.saveFile(
       dialogTitle: _t('backupChooseLocationDialogTitle', 'Choose location to save backup'),
       fileName: suggestedFileName,
       type: FileType.custom,
@@ -315,7 +324,7 @@ class _BackupState extends State<Backup> {
       bytes: Uint8List.fromList(utf8.encode(jsonContent)),
     );
 
-    return path;
+    return uri?.toString();
   }
 
   Future<void> _exportJsonToFile() async {
@@ -461,6 +470,27 @@ class _BackupState extends State<Backup> {
             ]);
         },
       );
+    } catch (e) {
+      _setValidationState(false, '${_t('backupImportFailedPrefix', 'Import failed: ')}$e');
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('${_t('backupImportFailedPrefix', 'Import failed: ')}$e')),
+      );
+    }
+  }
+
+  Future<void> _importFromFile() async {
+    try {
+      final result = await FilePicker.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: const ['json'],
+      );
+      if (result.isEmpty || result.single.path == null) return;
+
+      final content = await File(result.single.path!).readAsString();
+      _textCtlr.text = content;
+      _isJsonFormatted = false;
+      _validateAndFormatJson();
     } catch (e) {
       _setValidationState(false, '${_t('backupImportFailedPrefix', 'Import failed: ')}$e');
       if (!mounted) return;
